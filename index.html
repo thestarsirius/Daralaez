@@ -257,7 +257,11 @@ $('mk').onclick=async function(){var nm=$('names').value.trim();if(!nm){$('names
   var rec={name:nm,rk:rk,role:ROLES[rk],t:Date.now()};
   if(db){try{await db.collection('registry').add(rec)}catch(e){db=null}}
   if(!db){add(rec);try{var a=JSON.parse(localStorage.getItem('fs2')||'[]');a.push(rec);localStorage.setItem('fs2',JSON.stringify(a.slice(-100)))}catch(e){}paint()}fire()};
-$('dl').onclick=async function(){try{var d=await claude.use('downloads');if(!d)throw 0;var b=await new Promise(function(r){$('cv').toBlob(r,'image/png')});await d.save({filename:'yamal-alez-certificate.png',data:b})}catch(e){$('dlN').textContent='تعذّر الحفظ المباشر، التقط لقطة شاشة للشهادة.'}};
+$('dl').onclick=async function(){var N=$('dlN'),fn='yamal-alez-certificate.png',b=await new Promise(function(r){$('cv').toBlob(r,'image/png')});
+ try{if(typeof claude!=='undefined'){var d=await claude.use('downloads');if(d){await d.save({filename:fn,data:b});return}}}catch(e){}
+ try{var f=new File([b],fn,{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});N.textContent='اختر «حفظ الصورة» من القائمة ✓';return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{var u=URL.createObjectURL(b),k=document.createElement('a');k.href=u;k.download=fn;document.body.appendChild(k);k.click();k.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);N.textContent='تم تنزيل الصورة ✓';return}catch(e){}
+ N.textContent='اضغط مطوّلًا على الشهادة واختر «حفظ الصورة».'};
 $('sh').onclick=function(){var t='شاركتُ في حملة #يا_مال_العز مع مدرسة First Step International School 🇸🇦';if(navigator.share)navigator.share({text:t,url:location.href}).catch(function(){});else{try{navigator.clipboard.writeText(t+' '+location.href);$('sh').textContent='تم نسخ الرابط ✓'}catch(e){}}};
 function again(){role=null;document.querySelectorAll('.role').forEach(function(x){x.classList.remove('sel')});$('rn').disabled=true;$('names').value='';$('msg').value='';$('pl').style.display='none';$('hint').textContent='اضغط الميكروفون — مدة التسجيل ٤ ثوانٍ';paint();go(1)}
 </script>
